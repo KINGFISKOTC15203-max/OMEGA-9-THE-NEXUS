@@ -46,6 +46,7 @@ import {
   ClipboardList, // For Quest Log
   Atom, // For Soul Core
   BookOpenText, // For Prophecy
+  Sparkles, // For Guardian Spirits
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ThirdEyeDomeIcon } from '@/components/icons/ThirdEyeDomeIcon';
@@ -56,6 +57,7 @@ const navItems = [
   { href: '/studio', label: 'AI Studio', icon: GalleryVerticalEnd },
   { href: '/nft-gallery', label: 'NFT Gallery', icon: ImageIcon },
   { href: '/avatar', label: 'Avatar Room', icon: UserCircle2 },
+  { href: '/guardian-spirits', label: 'Guardian Spirits', icon: Sparkles },
   { href: '/data-entry', label: 'Data Entry', icon: DollarSign },
   { href: '/reports', label: 'Reports', icon: FileText },
   { href: '/forecasting', label: 'AI Forecasting', icon: Brain },
