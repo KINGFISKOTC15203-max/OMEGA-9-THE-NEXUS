@@ -21,6 +21,7 @@ interface RttcChatProps {
   guardian: GuardianSpirit;
 }
 
+/** Written fallback used when the AI channel is unavailable. */
 function buildReply(guardian: GuardianSpirit, message: string, turn: number): string {
   const lower = message.toLowerCase();
   if (/^(hi|hello|hey|greetings|yo)\b/.test(lower)) return guardian.greeting;
@@ -29,6 +30,30 @@ function buildReply(guardian: GuardianSpirit, message: string, turn: number): st
   }
   if (/(prophecy|future|destiny|fate|reveal)/.test(lower)) return guardian.prophecy;
   return guardian.responses[turn % guardian.responses.length];
+}
+
+async function requestGuardianReply(
+  guardian: GuardianSpirit,
+  message: string,
+  history: ChatMessage[]
+): Promise<string> {
+  const response = await fetch("/api/guardian-chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      guardianId: guardian.id,
+      message,
+      history: history
+        .filter((entry) => entry.text.trim().length > 0)
+        .slice(-8)
+        .map((entry) => ({ role: entry.role, text: entry.text })),
+    }),
+  });
+  if (!response.ok) throw new Error("Guardian channel unavailable");
+  const data = await response.json();
+  const reply = typeof data?.reply === "string" ? data.reply.trim() : "";
+  if (!reply) throw new Error("Guardian returned an empty reflection");
+  return reply;
 }
 
 /**
@@ -48,6 +73,8 @@ export default function RttcChat({ guardian }: RttcChatProps) {
 
   const nextId = useRef(1);
   const turnRef = useRef(0);
+  const requestRef = useRef(0);
+  const messagesRef = useRef<ChatMessage[]>([]);
   const streamTimer = useRef<number | null>(null);
   const recognitionRef = useRef<any>(null);
   const sendRef = useRef<(text: string) => void>(() => {});
@@ -64,6 +91,7 @@ export default function RttcChat({ guardian }: RttcChatProps) {
       window.speechSynthesis.cancel();
     }
     turnRef.current = 0;
+    requestRef.current++;
     setMessages([{ id: nextId.current++, role: "guardian", text: guardian.greeting }]);
     setInput("");
     setIsStreaming(false);
@@ -93,7 +121,7 @@ export default function RttcChat({ guardian }: RttcChatProps) {
   );
 
   const sendMessage = useCallback(
-    (raw: string) => {
+    async (raw: string) => {
       const text = raw.trim();
       if (!text) return;
 
@@ -105,14 +133,27 @@ export default function RttcChat({ guardian }: RttcChatProps) {
         window.speechSynthesis.cancel();
       }
 
+      const history = messagesRef.current;
+      const requestId = ++requestRef.current;
+
       setMessages((prev) => [...prev, { id: nextId.current++, role: "user", text }]);
       setInput("");
       setIsStreaming(true);
       setStatus("Channeling…");
 
-      const reply = buildReply(guardian, text, turnRef.current++);
       const replyId = nextId.current++;
       setMessages((prev) => [...prev, { id: replyId, role: "guardian", text: "" }]);
+
+      let reply: string;
+      try {
+        reply = await requestGuardianReply(guardian, text, history);
+      } catch {
+        // The AI channel is unavailable — fall back to the guardian's written voice.
+        reply = buildReply(guardian, text, turnRef.current);
+      }
+      // A newer message or a guardian switch supersedes this reply.
+      if (requestId !== requestRef.current) return;
+      turnRef.current += 1;
 
       let visible = 0;
       const step = Math.max(2, Math.ceil(reply.length / 55));
@@ -132,7 +173,7 @@ export default function RttcChat({ guardian }: RttcChatProps) {
           speak(reply);
         }
       };
-      streamTimer.current = window.setTimeout(tick, 320);
+      streamTimer.current = window.setTimeout(tick, 220);
     },
     [guardian, speak]
   );
@@ -195,6 +236,7 @@ export default function RttcChat({ guardian }: RttcChatProps) {
   }, []);
 
   useEffect(() => {
+    messagesRef.current = messages;
     endRef.current?.scrollIntoView({ block: "nearest" });
   }, [messages]);
 
