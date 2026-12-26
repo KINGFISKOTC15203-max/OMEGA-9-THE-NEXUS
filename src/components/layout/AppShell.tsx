@@ -16,7 +16,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <Sidebar collapsible="icon">
         <AppSidebar />
       </Sidebar>
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <AppHeader />
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto bg-background">
           {children}
