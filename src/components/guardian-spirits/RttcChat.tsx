@@ -70,6 +70,9 @@ export default function RttcChat({ guardian }: RttcChatProps) {
   const [speechReady, setSpeechReady] = useState(false);
   const [recognitionReady, setRecognitionReady] = useState(false);
   const [status, setStatus] = useState("Channel open");
+  // Ring 2 boundary: local written replies by default, live AI only when the
+  // server-side model channel answers.
+  const [replyMode, setReplyMode] = useState<"live" | "local" | null>(null);
 
   const nextId = useRef(1);
   const turnRef = useRef(0);
@@ -145,15 +148,19 @@ export default function RttcChat({ guardian }: RttcChatProps) {
       setMessages((prev) => [...prev, { id: replyId, role: "guardian", text: "" }]);
 
       let reply: string;
+      let mode: "live" | "local";
       try {
         reply = await requestGuardianReply(guardian, text, history);
+        mode = "live";
       } catch {
         // The AI channel is unavailable — fall back to the guardian's written voice.
         reply = buildReply(guardian, text, turnRef.current);
+        mode = "local";
       }
       // A newer message or a guardian switch supersedes this reply.
       if (requestId !== requestRef.current) return;
       turnRef.current += 1;
+      setReplyMode(mode);
 
       let visible = 0;
       const step = Math.max(2, Math.ceil(reply.length / 55));
@@ -332,6 +339,8 @@ export default function RttcChat({ guardian }: RttcChatProps) {
             />
           </span>
           <span>{status}</span>
+          {replyMode === "live" && <span>· live AI channel</span>}
+          {replyMode === "local" && <span>· local demo replies</span>}
           {!speechReady && <span>· voice output unavailable in this browser</span>}
         </div>
       </CardHeader>
