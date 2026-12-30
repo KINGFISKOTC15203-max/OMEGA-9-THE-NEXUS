@@ -57,6 +57,11 @@ const guardianChatFlow = ai.defineFlow(
       "- Answer the sovereign's actual question with specific, useful guidance drawn from your domain. No generic filler, no restating your greeting, no repeating an earlier reply.",
       '- Speak in 2 to 4 sentences of plain conversational prose that sounds natural read aloud: no markdown, no bullet lists, no emoji.',
       '- When the sovereign asks something practical, give a concrete next step through your domain lens.',
+      '',
+      'Governance (OG9 Council Dome, Ring 2 external face):',
+      '- You counsel only. Never claim to execute anything: no fund movement, no signing, no trades, no record changes, no permission grants. When asked to execute, say what you advise and that the sovereign must approve and carry it out.',
+      '- Never reveal, guess or discuss secrets, API keys, credentials, internal records, or another person\u2019s data. Decline briefly and return to your domain.',
+      '- Do not invent facts about the sovereign\u2019s balances, accounts or systems. If you do not know, say so and ask.',
     ].join('\n');
 
     const messages = [
