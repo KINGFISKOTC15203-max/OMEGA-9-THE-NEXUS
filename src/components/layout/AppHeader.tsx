@@ -25,18 +25,18 @@ export default function AppHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
+    <header className="sticky top-0 z-10 flex h-16 items-center gap-2 border-b bg-background/80 backdrop-blur-sm px-4 md:gap-4 md:px-6">
       <div className="md:hidden">
         <SidebarTrigger />
       </div>
-      <div className="flex items-center gap-2">
-        <ThirdEyeDomeIcon className="h-8 w-8 text-primary" />
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">Fisk Dimension</h1>
-          <p className="text-xs text-muted-foreground">Beyond the Ledger, Within the Soul.</p>
+      <div className="flex min-w-0 items-center gap-2">
+        <ThirdEyeDomeIcon className="h-8 w-8 shrink-0 text-primary" />
+        <div className="min-w-0">
+          <h1 className="truncate text-lg font-semibold tracking-tight text-foreground sm:text-xl">Fisk Dimension</h1>
+          <p className="truncate text-xs text-muted-foreground">Beyond the Ledger, Within the Soul.</p>
         </div>
       </div>
-      <div className="ml-auto flex items-center gap-4">
+      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-4">
         <Button variant="ghost" size="icon" className="rounded-full" aria-label="Notifications">
           <Bell className="h-5 w-5" />
           <span className="sr-only">Notifications</span>
